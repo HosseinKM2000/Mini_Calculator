@@ -10,6 +10,23 @@ struct Expression {
     right: i32,
 }
 
+impl Expression {
+    fn evaluate(&self) -> Option<i32> {
+        match self.operator {
+            Operator::Add => Some(self.left + self.right),
+            Operator::Subtract => Some(self.left - self.right),
+            Operator::Multiply => Some(self.left * self.right),
+            Operator::Divide => {
+                if self.right == 0 {
+                    None
+                } else {
+                    Some(self.left / self.right)
+                }
+            }
+        }
+    }
+}
+
 fn parse_expression(input: &str) -> Option<Expression> {
     let mut operator_index: Option<usize> = None;
 
@@ -48,12 +65,38 @@ fn parse_expression(input: &str) -> Option<Expression> {
     })
 }
 
+use std::io;
+
 fn main() {
-    if let Some(expr) = parse_expression("12+3") {
-        println!("Parsed successfully!");
-        println!("left = {}", expr.left);
-        println!("right = {}", expr.right);
-    } else {
-        println!("Invalid expression");
+    loop {
+        println!("Enter an arithmetic expression (like 12+3):");
+
+        let mut input = String::new();
+
+        io::stdin()
+            .read_line(&mut input)
+            .expect("Failed TO Read Input");
+
+        let trimmed: &str = input.trim();
+
+        if trimmed == "exit" {
+            println!("goodby!");
+            break;
+        }
+
+        if let Some(expr) = parse_expression(trimmed) {
+            println!("Parsed successfully!");
+            println!("left = {}", expr.left);
+            println!("right = {}", expr.right);
+            if let Some(result) = expr.evaluate() {
+                println!("result = {}", result)
+            } else {
+                println!("invalid evaluation");
+            }
+        } else {
+            println!("Invalid expression");
+        }
+
+        println!("")
     }
 }
